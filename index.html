@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wild Robot — Science Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a18;
+    --paper: #f5f0e8;
+    --paper-dark: #ede7d5;
+    --moss: #3d5a3e;
+    --moss-light: #5a7d5c;
+    --moss-pale: #d4e4d4;
+    --rust: #8b4a2f;
+    --sky: #2d5f7a;
+    --slate: #4a5568;
+    --shadow: rgba(26,26,24,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper-dark);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(61,90,62,0.06) 27px, rgba(61,90,62,0.06) 28px);
+  }
+
+  /* ── HEADER ── */
+  .cover { background: var(--moss); color: var(--paper); padding: 40px; }
+  .cover-title { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 4px; }
+  .cover-sub { font-style: italic; opacity: 0.8; margin-bottom: 24px; font-size: 14px; }
+  .cover-meta { display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-field { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.6; }
+  .meta-input {
+    background: transparent; border: none; border-bottom: 1px solid rgba(245,240,232,0.3);
+    color: var(--paper); font-size: 14px; width: 180px; outline: none; padding: 4px 0;
+  }
+
+  /* ── TABS ── */
+  .tabs-bar { background: var(--moss); padding: 0 20px; display: flex; overflow-x: auto; border-top: 1px solid rgba(255,255,255,0.1); }
+  .tab-btn {
+    background: transparent; border: none; color: rgba(245,240,232,0.5);
+    padding: 14px 18px; cursor: pointer; border-bottom: 3px solid transparent;
+    font-size: 13px; white-space: nowrap; transition: 0.2s;
+  }
+  .tab-btn.active { color: var(--paper); border-bottom-color: #8fc48f; font-weight: 500; }
+
+  /* ── LAYOUT ── */
+  .main { padding: 24px; max-width: 800px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: var(--paper); border-radius: 8px; box-shadow: 0 2px 8px var(--shadow); margin-bottom: 20px; padding: 20px; }
+  
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 11px; font-weight: bold; color: var(--slate); text-transform: uppercase; }
+  input, select, textarea { 
+    padding: 10px; border: 1px solid #d8d0c0; border-radius: 4px; 
+    font-family: inherit; font-size: 14px; background: #fff;
+  }
+  
+  /* ── ENTRIES ── */
+  .entry-card { background: #fff; border-radius: 6px; margin-bottom: 12px; border-left: 4px solid var(--moss); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .entry-head { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .entry-body { padding: 0 16px 16px; display: none; border-top: 1px solid #f0f0f0; }
+  .entry-body.open { display: block; }
+  .ccc-tag { background: var(--moss-pale); color: var(--moss); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+
+  /* ── GUIDE STYLES ── */
+  .guide-item { border-bottom: 1px solid #ddd; padding: 15px 0; }
+  .guide-item:last-child { border: none; }
+  .guide-name { font-weight: bold; color: var(--moss); font-size: 16px; }
+  .guide-def { font-size: 13px; color: var(--slate); margin: 5px 0; }
+  .guide-ex { font-size: 13px; font-style: italic; color: var(--rust); }
+
+  /* ── BUTTONS ── */
+  .btn-save { background: var(--moss); color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
+  .btn-save:hover { background: var(--moss-light); }
+
+  /* ── PRINTING ── */
+  @media print {
+    .tabs-bar, .add-area, .btn-save, .delete-btn, .tab-btn, hr { display: none !important; }
+    body { background: white !important; background-image: none !important; }
+    .panel { display: none !important; }
+    #panel-journal, #panel-dashboard { display: block !important; opacity: 1 !important; }
+    .entry-body { display: block !important; }
+    .entry-card { page-break-inside: avoid; border: 1px solid #eee !important; }
+    .cover, .ccc-tag, .prog-fill { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-title">The Wild Robot</div>
+  <div class="cover-sub">Science & Cross-Cutting Concepts Field Journal</div>
+  <div class="cover-meta">
+    <div class="meta-field"><div class="meta-label">Student Name</div><input class="meta-input" id="name" placeholder="Name..."></div>
+    <div class="meta-field"><div class="meta-label">Section</div><input class="meta-input" id="section" placeholder="Section..."></div>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('journal', this)">📓 Journal</button>
+  <button class="tab-btn" onclick="showTab('dashboard', this)">📊 Progress</button>
+  <button class="tab-btn" onclick="showTab('guide', this)">🌿 CCC Guide</button>
+  <button class="tab-btn" onclick="showTab('submit', this)">📤 Submit PDF</button>
+</div>
+
+<div class="main">
+  <div class="panel active" id="panel-journal">
+    <div class="card add-area">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>CCC Concept</label>
+          <select id="f-ccc">
+            <option value="">-- Select --</option>
+            <option>Patterns</option><option>Cause and Effect</option>
+            <option>Scale & Proportion</option><option>Systems & Models</option>
+            <option>Energy & Matter</option><option>Structure & Function</option>
+            <option>Stability & Change</option><option>Interdependence</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Chapter/Page</label><input type="text" id="f-ref" placeholder="Ch. 1"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:15px;"><label>What happened in the story?</label><textarea id="f-obs" placeholder="Describe the scene or event..."></textarea></div>
+      <div class="form-group" style="margin-bottom:15px;"><label>Scientific Connection</label><textarea id="f-con" placeholder="Explain how this relates to the science concept..."></textarea></div>
+      <button class="btn-save" onclick="addEntry()">Add to Journal</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="panel" id="panel-dashboard">
+    <div class="card">
+      <h3 style="margin-bottom:20px; font-family:'Playfair Display';">Concept Mastery</h3>
+      <div id="stats-bars"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-guide">
+    <div class="card">
+      <h3 style="margin-bottom:15px; font-family:'Playfair Display';">CCC Quick Reference</h3>
+      <div id="guide-content"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-submit">
+    <div class="card" style="text-align:center;">
+      <h3 style="font-family:'Playfair Display';">Final Submission</h3>
+      <p style="margin:20px 0; font-size:14px; color:var(--slate); line-height:1.6;">
+        Review your entries, then click below to save your journal as a PDF. <br>
+        <strong>Destination:</strong> Save as PDF.
+      </p>
+      <button class="btn-save" style="background:var(--sky);" onclick="window.print()">🖨 Generate PDF for Submission</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CCC_DATA = [
+    {n: "Patterns", d: "Observe regularities in the wild, like seasons or animal behaviors.", e: "The geese migrating every year."},
+    {n: "Cause and Effect", d: "How one event in the ecosystem leads to another.", e: "The storm causing Roz to wash up on the island."},
+    {n: "Scale & Proportion", d: "Relative size, time, and energy.", e: "Comparing Roz's strength to a small squirrel."},
+    {n: "Systems & Models", d: "A group of related parts working together.", e: "The island as a whole community of animals."},
+    {n: "Energy & Matter", d: "Flow and cycling of energy and matter.", e: "Animals eating to gain energy to survive the winter."},
+    {n: "Structure & Function", d: "How the shape of a thing helps it do its job.", e: "Roz's metal body protecting her from the weather."},
+    {n: "Stability & Change", d: "How things stay the same or evolve over time.", e: "The changing of seasons on the island."},
+    {n: "Interdependence", d: "How living things rely on each other.", e: "Brightbill relying on Roz for protection and warmth."}
+  ];
+
+  let entries = JSON.parse(localStorage.getItem('robot_j_v2') || '[]');
+  
+  function showTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+    if(id === 'dashboard') updateStats();
+    if(id === 'guide') renderGuide();
+  }
+
+  function addEntry() {
+    const entry = {
+      id: Date.now(),
+      ccc: document.getElementById('f-ccc').value,
+      ref: document.getElementById('f-ref').value,
+      obs: document.getElementById('f-obs').value,
+      con: document.getElementById('f-con').value
+    };
+    if(!entry.ccc || !entry.obs) return alert("Please select a concept and describe what happened.");
+    entries.unshift(entry);
+    localStorage.setItem('robot_j_v2', JSON.stringify(entries));
+    render();
+    ['f-ccc','f-ref','f-obs','f-con'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    list.innerHTML = entries.map(e => `
+      <div class="entry-card">
+        <div class="entry-head" onclick="this.nextElementSibling.classList.toggle('open')">
+          <span class="ccc-tag">${e.ccc}</span>
+          <span style="font-size:12px; color:var(--slate); flex:1; margin-left:10px;">${e.ref}</span>
+          <span style="font-size:10px;">▼</span>
+        </div>
+        <div class="entry-body">
+          <p style="font-size:14px; margin-bottom:8px;"><strong>Story Event:</strong> ${e.obs}</p>
+          <p style="font-size:14px; color:var(--moss);"><strong>CCC Connection:</strong> ${e.con}</p>
+          <button onclick="deleteEntry(${e.id})" style="margin-top:10px; color:var(--rust); border:none; background:none; cursor:pointer; font-size:11px;">[Delete]</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteEntry(id) {
+    if(!confirm("Delete this entry?")) return;
+    entries = entries.filter(e => e.id !== id);
+    localStorage.setItem('robot_j_v2', JSON.stringify(entries));
+    render();
+  }
+
+  function updateStats() {
+    const container = document.getElementById('stats-bars');
+    container.innerHTML = CCC_DATA.map(c => {
+      const count = entries.filter(e => e.ccc === c.n).length;
+      const pct = Math.min(100, (count / 2) * 100);
+      return `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+            <span>${c.n}</span><span>${count}</span>
+          </div>
+          <div style="height:8px; background:#ddd; border-radius:4px; overflow:hidden;">
+            <div class="prog-fill" style="width:${pct}%; height:100%; background:var(--moss);"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderGuide() {
+    document.getElementById('guide-content').innerHTML = CCC_DATA.map(c => `
+      <div class="guide-item">
+        <div class="guide-name">${c.n}</div>
+        <div class="guide-def">${c.d}</div>
+        <div class="guide-ex">Example: ${c.e}</div>
+      </div>
+    `).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
